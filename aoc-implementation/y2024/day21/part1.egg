@@ -1,0 +1,39 @@
+let numpad = "789\n456\n123\n_0A".to_char_grid()
+let dirpad = "_^A\n<v>".to_char_grid()
+
+memo fun shortest(from: char, to: char, level: int) -> int:
+  if level == 3: return 1
+  let pad = if level == 0 then numpad else dirpad
+
+  let queue = Queue((pad.find(from), ""))
+  let end = pad.find(to)
+  let mins = Map(default = int::Max)
+  let ans = int::Max
+  while (pos, path) = queue.pop():
+    if pos !in pad or pad[pos] == '_' or mins[pos] < path.len(): continue
+    if path.len() > mins[end]: break
+    mins[pos] = path.len()
+    if pos == end:
+      ans = min(ans, presses(path + "A", level + 1))
+      continue
+    queue.push((pos + Up, path + "^"))
+    queue.push((pos + Right, path + ">"))
+    queue.push((pos + Down, path + "v"))
+    queue.push((pos + Left, path + "<"))
+  ans
+
+fun presses(code: string, level: int) -> int:
+  ("A" + code).chars().windows(2).map([from, to] => shortest(from, to, level)).sum()
+
+input.lines()
+  .map(presses(it, 0) * it[0..3].int())
+  .sum()
+
+test """
+029A
+980A
+179A
+456A
+379A
+""" == 126384
+test file("input.txt") == 202648

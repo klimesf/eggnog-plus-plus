@@ -20,6 +20,15 @@ When the precondition fails, the technique either gives wrong answers (d17's vis
 
 In a graph search, two arrivals are the same node only if every future move is the same from both. In 2023 d17 the allowed moves depend on the direction and on the steps already taken in it, so a node is (position, direction, steps), not the position. Get this wrong and Dijkstra gives wrong answers (pruning by position) or runs slowly (re-expanding states it has already handled).
 
+## Prune ties only when one best path is enough
+
+A search that remembers the best cost per state (`mins`) must decide what to do with a second arrival at the *same* cost. Ask whether you need one best path or every one of them:
+
+- **One is enough:** prune ties (`mins[state] <= cost: continue`). 2024 d16 part 2 used `<` and re-expanded every tie: 1.07 s, against 140 ms with `<=` (the best tiles came from `mins` afterwards, not from the search).
+- **All are needed:** let ties through (`mins[state] < cost: continue`). In 2024 d21 every shortest path on a keypad costs a different number of presses one robot further up, so the search has to try them all. `<=` kept only the first path to each key and every example came out a few presses too long (68 expected, 70 got).
+
+The same `<`/`<=` is right in one puzzle and wrong in the next, so choose it from the question, not from the last puzzle where it worked. With all paths kept, d21's cost depends only on `(from, to, level)`, and those calls repeat across codes and levels: part 2's 25 robots take 13 ms with `memo fun`.
+
 ## When it's slow, ask whether the growth or the constant is the problem
 
 - **The growth is the problem** (exponential, like trying both values for every `?` in 2023 d12): no faster machine helps; the algorithm has to change.
