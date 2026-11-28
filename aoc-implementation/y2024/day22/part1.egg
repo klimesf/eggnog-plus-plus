@@ -1,0 +1,28 @@
+fun evolve(secret: int) -> int:
+  let n = (secret ^ (secret * 64)) % 16777216
+  n = (n ^ (n / 32)) % 16777216
+  (n ^ (n * 2048)) % 16777216
+
+input.ints()
+  .map(n => (0..2000).scan(n, (acc, _) => evolve(acc)).last())
+  .sum()
+
+test "evolve":
+  assert evolve(123) == 15887950
+  assert evolve(15887950) == 16495136
+  assert evolve(16495136) == 527345
+  assert evolve(527345) == 704524
+  assert evolve(704524) == 1553684
+  assert evolve(1553684) == 12683156
+  assert evolve(12683156) == 11100544
+  assert evolve(11100544) == 12249484
+  assert evolve(12249484) == 7753432
+  assert evolve(7753432) == 5908254
+
+test """
+1
+10
+100
+2024
+""" == 37327623
+test file("input.txt") == 17612566393

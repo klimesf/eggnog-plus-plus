@@ -1,0 +1,27 @@
+fun evolve(secret: int) -> int:
+  let n = (secret ^ (secret * 64)) % 16777216
+  n = (n ^ (n / 32)) % 16777216
+  (n ^ (n * 2048)) % 16777216
+  
+let total = Map(default = 0)
+for buyer in input.lines().map(it.int()):
+  let visited = Set()
+  let prices = [buyer % 10]
+  let last = buyer
+  for _ in 0..2000:
+    last = evolve(last)
+    prices.push(last % 10)
+  for [a, b, c, d, e] in prices.windows(5):
+    # each change + 9 is 0..18, which fits in 5 bits
+    let seq = ((b - a + 9) << 15) + ((c - b + 9) << 10) + ((d - c + 9) << 5) + (e - d + 9)
+    if visited.add(seq): total[seq] += e
+
+total.values().max()
+
+test """
+1
+2
+3
+2024
+""" == 23
+test file("input.txt") == 1968
