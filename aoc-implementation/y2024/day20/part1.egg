@@ -1,0 +1,56 @@
+let grid = input.to_char_grid()
+
+fun cheat_savings() -> [int]:
+  let start = grid.find('S')
+  let queue = Queue((start, 0))
+  let dist = Map(default = int::Max)
+  while (pos, picoseconds) = queue.pop():
+    if grid[pos] == '#' or dist[pos] <= picoseconds: continue
+    dist[pos] = picoseconds
+    if grid[pos] == 'E': break
+    for d in Dirs4: queue.push((pos + d, picoseconds + 1))
+  # the path always goes through the whole racetrack, so every point '.' is on the track
+
+  let savings = []
+  let shortcuts = [2 * Up, Up + Right, 2 * Right, Right + Down, 2 * Down, Down + Left, 2 * Left, Left + Up]
+  for pos in dist.keys():
+    for d in shortcuts:
+      if pos + d in dist and dist[pos + d] > dist[pos] + 2:
+        savings.push(dist[pos + d] - dist[pos] - 2)
+  savings
+
+cheat_savings().count(it >= 100)
+
+test "cheat_savings":
+  let grid = """
+  ###############
+  #...#...#.....#
+  #.#.#.#.#.###.#
+  #S#...#.#.#...#
+  #######.#.#.###
+  #######.#.#...#
+  #######.#.###.#
+  ###..E#...#...#
+  ###.#######.###
+  #...###...#...#
+  #.#####.#.###.#
+  #.#...#.#.#...#
+  #.#.#.#.#.#.###
+  #...#...#...###
+  ###############
+  """.to_char_grid()
+
+  let savings = cheat_savings()
+  assert savings.count(it == 2) == 14
+  assert savings.count(it == 4) == 14
+  assert savings.count(it == 6) == 2
+  assert savings.count(it == 8) == 4
+  assert savings.count(it == 10) == 2
+  assert savings.count(it == 12) == 3
+  assert savings.count(it == 20) == 1
+  assert savings.count(it == 36) == 1
+  assert savings.count(it == 38) == 1
+  assert savings.count(it == 40) == 1
+  assert savings.count(it == 64) == 1
+
+test file("input.txt") == 1409
