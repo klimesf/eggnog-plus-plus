@@ -1,0 +1,17 @@
+let crabs = input.ints().to_list()
+
+fun fuel(pos: int) -> int:
+  crabs.map(abs(pos - it)).sum()
+
+let start = crabs.min()
+let end = crabs.max()
+while start < end:
+  let mid = start + (end - start) / 2
+  if fuel(mid) < fuel(mid + 1): end = mid
+  else: start = mid + 1
+fuel(start)
+
+test """
+16,1,2,0,4,2,7,1,2,14
+""" == 37
+test file("input.txt") == 344297
