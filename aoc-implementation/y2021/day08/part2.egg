@@ -1,0 +1,44 @@
+fun sorted(pattern: string) -> string:
+  pattern.chars().to_sorted().to_string()
+
+fun determine(line: string) -> int:
+  let (patterns, digits) = line.split_once(" | ")
+  let patterns = patterns.split(" ").map(sorted(it)).to_list()
+
+  let one = patterns.find(it.len() == 2)
+  let four = patterns.find(it.len() == 4)
+  let seven = patterns.find(it.len() == 3)
+  let eight = patterns.find(it.len() == 7)
+
+  let six = patterns.find(it.len() == 6 and one.chars().any(c => c !in it))
+  let nine = patterns.find(it.len() == 6 and four.chars().all(c => c in it))
+  let zero = patterns.find(it.len() == 6 and it !in [six, nine])
+
+  let three = patterns.find(it.len() == 5 and one.chars().all(c => c in it))
+  let five = patterns.find(it.len() == 5 and it != three and it.chars().all(c => c in nine))
+  let two = patterns.find(it.len() == 5 and it !in [three, five])
+
+  let by_value = [zero, one, two, three, four, five, six, seven, eight, nine]
+  digits.split(" ")
+    .map(sorted(it))
+    .scan(0, (acc, d) => acc * 10 + by_value.position(it == d))
+    .last()
+
+input.lines()
+  .map(determine(it))
+  .sum()
+
+test "acedgfb cdfbe gcdfa fbcad dab cefabd cdfgeb eafb cagedb ab | cdfeb fcadb cdfeb cdbaf" == 5353
+test """
+be cfbegad cbdgef fgaecd cgeb fdcge agebfd fecdb fabcd edb | fdgacbe cefdb cefbgd gcbe
+edbfga begcd cbg gc gcadebf fbgde acbgfd abcde gfcbed gfec | fcgedb cgb dgebacf gc
+fgaebd cg bdaec gdafb agbcfd gdcbef bgcad gfac gcb cdgabef | cg cg fdcagb cbg
+fbegcd cbd adcefb dageb afcb bc aefdc ecdab fgdeca fcdbega | efabcd cedba gadfec cb
+aecbfdg fbg gf bafeg dbefa fcge gcbea fcaegb dgceab fcbdga | gecf egdcabf bgf bfgea
+fgeab ca afcebg bdacfeg cfaedg gcfdb baec bfadeg bafgc acf | gebdcfa ecba ca fadegcb
+dbcfg fgd bdegcaf fgec aegbdf ecdfab fbedc dacgb gdcebf gf | cefg dcbef fcge gbcadfe
+bdfegc cbegaf gecbf dfcage bdacg ed bedf ced adcbefg gebcd | ed bcgafe cdgba cbgef
+egadfb cdbfeg cegd fecab cgb gbdefca cg fgcdab egfdb bfceg | gbdfcae bgc cg cgb
+gcafb gcf dcaebfg ecagb gf abcdeg gaef cafbge fdbac fegbdc | fgae cfgab fg bagce
+""" == 61229
+test file("input.txt") == 1012089
