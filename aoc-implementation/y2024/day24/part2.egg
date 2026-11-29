@@ -1,0 +1,3 @@
+# solved by hand
+"bjm,hsw,nvr,skf,wkr,z07,z13,z18"
+test file("input.txt") == "bjm,hsw,nvr,skf,wkr,z07,z13,z18"

@@ -1,0 +1,39 @@
+let (values, gates) = input.split_once("\n\n")
+let values = values.lines()
+  .map(it.split_once(": "))
+  .map((k, v) => (k, v.int()))
+  .to_map()
+
+let queue = Queue()
+for gate in gates.lines():
+  let [a, op, b, _, out] = gate.split(" ").to_list()
+  queue.push([a, op, b, out])
+
+while [a, op, b, out] = queue.pop():
+  if a !in values or b !in values:
+    queue.push([a, op, b, out])
+    continue
+  values[out] = match op:
+    "AND": values[a] & values[b]
+    "XOR": values[a] ^ values[b]
+    "OR": values[a] | values[b]
+
+values
+  .filter((k, _) => k.starts_with("z"))
+  .map((k, v) => v << k[1..].int())
+  .sum()
+
+test """
+x00: 1
+x01: 1
+x02: 1
+y00: 0
+y01: 1
+y02: 0
+
+x00 AND y00 -> z00
+x01 XOR y01 -> z01
+x02 OR y02 -> z02
+""" == 4
+test file("test.txt") == 2024
+test file("input.txt") == 56729630917616

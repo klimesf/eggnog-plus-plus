@@ -21,6 +21,7 @@ From the 2026-11-06 review against ELEGANCE.md and LEARNINGS.md.
   - [ ] Elegance: `let next = position + Dirs4[direction]` at the top of the loop instead of three `Dirs4[direction]`.
   - [ ] Hint: the guard moves in straight lines until it hits something. How many steps does each straight run need if you know, for every row and column, where the obstacles are? The one new obstacle is the only thing that changes in each search.
 - [ ] **d13 (both parts):** import `cramer` from the shared `algebra.egg` instead of copying it. Add a comment that the determinant is never 0 in the input (`% abs(d)` would stop with an error). Write `3 * a + b` in the puzzle's order. In part 2, test what the puzzle says about the example (only the 2nd and 4th machines win) instead of a total you computed.
+- [ ] **d24 part 2** (not started): find the swapped wires in code instead of by hand. Hint: in a correct adder, which gates make `z05`, and what does each of their inputs have to be?
 - [ ] **d7 part 2** (7.7 s): hint: think about the last operator. Working forwards, all three always apply. Starting from the test value, when can the last one have been `*`? And when `||`? (measured: 60 ms)
 
 ## 2021 (from the 2026-11-28 review)
