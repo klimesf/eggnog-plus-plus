@@ -5,8 +5,9 @@ Usage:
     AOC_SESSION=<token> AOC_CONTACT=<email or repo url> python3 fetch.py 2024
 
 Writes input.txt, puzzle.md and answers.txt into yYEAR/dayDD/ next to this script.
-Existing files are never re-downloaded, except a puzzle.md that only has
-part 1 (re-run after solving part 1 online to get part 2's text).
+Existing files are never re-downloaded, except a day that isn't finished:
+re-run after solving part 1 online to get part 2's text, and after part 2
+to save its answer.
 All three are gitignored: AoC asks that inputs and puzzle texts not be shared.
 """
 
@@ -66,7 +67,8 @@ def main() -> None:
 
         puzzle = folder / "puzzle.md"
         answers = folder / "answers.txt"
-        if not puzzle.exists() or not answers.exists() or "Part Two" not in puzzle.read_text():
+        solved = len(answers.read_text().splitlines()) if answers.exists() else 0
+        if not puzzle.exists() or "Part Two" not in puzzle.read_text() or solved < 2:
             page = fetch(url, session, contact)
             if page is None:
                 print(f"day {day}: not found, stopping")
