@@ -1,0 +1,13 @@
+memo fun count_lanternfish(age: int, days: int) -> int:
+  if days == 0: return 1
+  if age == 0: return count_lanternfish(6, days - 1) + count_lanternfish(8, days - 1)
+  count_lanternfish(age - 1, days - 1)
+
+input.ints().map(count_lanternfish(it, 80)).sum()
+
+test "after 18 days":
+  assert [3, 4, 3, 1, 2].map(count_lanternfish(it, 18)).sum() == 26
+test """
+3,4,3,1,2
+""" == 5934
+test file("input.txt") == 391671
