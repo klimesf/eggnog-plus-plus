@@ -279,7 +279,7 @@ impl<'a> Lexer<'a> {
             self.pos += 1;
         }
         if self.peek() == Some(b'.') && self.peek_at(1).is_some_and(|b| b.is_ascii_digit()) {
-            return Err(Error::lex("floats are not supported by the reference interpreter yet", Span::new(start, self.pos + 1)));
+            return Err(Error::lex("eggnog++ has no floats", Span::new(start, self.pos + 1)));
         }
         let text: String = std::str::from_utf8(&self.src[start..self.pos]).unwrap().replace('_', "");
         let n = text

@@ -12,7 +12,7 @@ Only the built-in containers take type parameters: `Set<T>`, `Map<K, V>`, `Queue
 
 A type is written the way its values look where there is a literal for them, and as `Name<T>` where there isn't:
 
-- `int`, `float`, `char`, `string`, `bool`
+- `int`, `char`, `string`, `bool`
 - tuples: `(int, int)`, like the tuple `(1, 2)`
 - lists: `[int]`, like the list `[1, 2]`; nested: `[[char]]`
 - the other containers: `Set<(int, int)>`, `Map<string, int>`, `Queue<T>`, `Stack<T>`, `MinQueue<T>`, `Grid<char>`
@@ -26,8 +26,8 @@ Types appear only after `:` in a parameter and after `->`, so `[int]` never clas
 
 ### Numbers
 
-- `int` is a signed 128-bit integer (`int::Max` is about 1.7·10³⁸) and `float` is a 64-bit IEEE float. There is one integer type, so no puzzle needs a conversion to a wider one: in 2023 d24, positions around 4·10¹⁴ times velocity products around 10⁶ overflow 64 bits, and 2019 d22 multiplies two numbers near 10¹⁴. On the reference interpreter, 128 bits measured no slower than 64 (2026-11-10); the compiler pays for it in slower division and twice the memory for ints.
-- There are no implicit numeric conversions. Mixing types needs an explicit `as` (`x as float`). `as` converts between `int` and `float` and between `char` and `int` (see Characters), nothing else: a string is parsed with `.int()`.
+- `int` is a signed 128-bit integer (`int::Max` is about 1.7·10³⁸) There is one integer type, so no puzzle needs a conversion to a wider one: in 2023 d24, positions around 4·10¹⁴ times velocity products around 10⁶ overflow 64 bits, and 2019 d22 multiplies two numbers near 10¹⁴. On the reference interpreter, 128 bits measured no slower than 64 (2026-11-10); the compiler pays for it in slower division and twice the memory for ints.
+- `as` converts between `char` and `int` (see Characters), nothing else: a string is parsed with `.int()`.
 - `%` is the remainder that's never negative: for `a % m` the result is always in `0..m`. So `(c + dc) % width` wraps a coordinate that went below 0 back around (Rust's `rem_euclid`, Python's `%`): `-1 % 5 == 4`. A negative `m` traps, like a zero one: AoC never needs it, and it's where the languages disagree.
 - `/` on ints rounds down, for every sign (Python's `//`): `-7 / 2 == -4`, `7 / -2 == -4`, `-34 / -6 == 5`. With `%`, `a == (a / m) * m + a % m` holds for every `m` that `%` accepts. On a grid that repeats forever, `pos / size` is the copy you're in and `pos % size` the place inside it. A negative divisor is common in AoC (a determinant in Cramer's rule, 2023 d24), and Rust's `div_euclid` would round it up there: `-34 / -6` would be 6.
 - **Bitwise operators** on ints: `&`, `|`, `^` (xor), `<<`, `>>`, and `&=`, `|=`, `^=`, `<<=`, `>>=`. A shift by less than 0 or more than 127 traps, and so does a `<<` that pushes bits off the end (like other overflow). `>>` keeps the sign. They don't work on bools, which have `and`, `or` and `!=`. There is no bitwise not: `x ^ mask` flips the bits inside a known width.
@@ -35,7 +35,6 @@ Types appear only after `:` in a parameter and after `->`, so `[int]` never clas
 - `min(a, b)` / `max(a, b)` return the smaller/larger of two values of the same type, compared like `<` (ints, chars, strings, tuples, lists): `best = max(best, x)`. For a whole chain use the terminals `xs.min()` / `xs.max()`. `abs(n)` is the absolute value of an `int`, for Manhattan distances: `abs(r1 - r2) + abs(c1 - c2)`. It traps on `int::Min`, like other overflow.
 - `pow(base, exp)` raises an `int` to a non-negative `int` power: `pow(2, matches - 1)`. A negative exponent traps, and so does overflow. `pow(base, exp, mod = m)` is modular exponentiation: the result is in `0..m`, and it never overflows, even when `m` is close to `int::Max`. There is no `**` operator.
 - `gcd(a, b)` and `lcm(a, b)` are the greatest common divisor and least common multiple of two `int`s, for cycle lengths that line up: `steps = lcm(steps, cycle)`. Both are never negative; `gcd(n, 0) == n` for `n >= 0`, `gcd(0, 0) == 0` and `lcm(0, n) == 0`. `lcm` traps on overflow, like other overflow, and so does `gcd(int::Min, 0)`.
-- Floats follow IEEE rules: overflow gives `inf` and invalid operations give `NaN`. They never trap.
 
 ### Characters and strings
 
@@ -75,7 +74,9 @@ Types appear only after `:` in a parameter and after `->`, so `[int]` never clas
   - `print()`: prints the grid for debugging
   - `to_string()`: the rows joined with `\n`, the same text `print()` shows
   - `Grid(rows, cols, fill)`: a new grid filled with one value
-  - rotate/flip: names to be decided
+  - `rotate()`: turns the grid 90° clockwise **in place** (a verb, like `sort`), so a grid with 2 rows and 3 columns gets 3 rows and 2 columns. The bottom-left cell becomes the top-left.
+  - `flip()`: mirrors the grid left to right in place (each row reversed).
+  - The two reach all 8 orientations: four `rotate()`s, each with and without a `flip()` (2020 d20, 2017 d21). Copy first to keep the original: `let g = tile` then `g.rotate()`. A transpose is `rotate()` then `flip()`.
 - Assigning a grid copies it (value semantics): `let next = grid`.
 
 ### Structs and enums
@@ -250,6 +251,7 @@ A container constructor's arguments are the same as one `push`/`add`: `Set(start
 
 ## Not included (for now)
 
+- **Floats.** Every AoC answer is an integer, and the puzzles that seemed to need floats had exact integer forms: 2023 d6 (a quadratic, counted with ints), 2019 d10 (angles, sorted by an integer key), 2023 d24 (Cramer's rule on 128-bit ints). Revisit if a puzzle truly needs `sqrt` or trigonometry.
 - **Regular expressions.** `ints()`, `split_once` and list destructuring cover AoC's input formats. Revisit if a puzzle needs real pattern matching.
 
 ## Naming conventions

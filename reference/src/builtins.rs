@@ -87,14 +87,13 @@ pub fn unary(op: UnOp, v: Value, span: Span) -> Result<Value> {
     }
 }
 
-/// `as` converts between `char` and `int` (and, once floats exist, `int` and `float`).
+/// `as` converts between `char` and `int`.
 pub fn cast(v: Value, ty: &Type, span: Span) -> Result<Value> {
     match (v, ty) {
         (Value::Char(c), Type::Int) => Ok(Value::Int(c as i128)),
         (Value::Int(n), Type::Char) => u8::try_from(n)
             .map(Value::Char)
             .map_err(|_| Error::runtime(format!("`{n} as char` is outside 0..=255"), span)),
-        (_, Type::Float) => Err(Error::runtime("floats are not supported by the reference interpreter yet", span)),
         (Value::Str(_), Type::Int) => Err(Error::runtime("can't convert a string to `int` with `as`; use `.int()` to parse it", span)),
         (v, ty) => Err(Error::runtime(format!("can't convert {} to `{ty}` with `as`", describe(&v)), span)),
     }
@@ -601,14 +600,14 @@ pub fn call_global(it: &mut Interp, name: &str, a: Args, span: Span) -> Result<V
 // ---- mutating methods ---------------------------------------------------------------
 
 pub fn is_mutating(name: &str) -> bool {
-    matches!(name, "push" | "pop" | "add" | "remove" | "push_all" | "pop_many")
+    matches!(name, "push" | "pop" | "add" | "remove" | "push_all" | "pop_many" | "rotate" | "flip")
 }
 
 pub fn call_mut(slot: &mut Value, name: &str, a: Args, span: Span) -> Result<Value> {
     let arg0 = |what: &str| a.pos.first().cloned().ok_or_else(|| Error::runtime(format!("`{name}` needs {what}"), span));
     let max_args = match (&*slot, name) {
         (Value::MinQueue(_), "push") => 2,
-        (_, "pop") => 0,
+        (_, "pop" | "rotate" | "flip") => 0,
         _ => 1,
     };
     if a.pos.len() > max_args {
@@ -616,6 +615,21 @@ pub fn call_mut(slot: &mut Value, name: &str, a: Args, span: Span) -> Result<Val
         return Err(Error::runtime(format!("`{name}` on {} takes {max_args} argument{}, got {}{hint}", describe(slot), if max_args == 1 { "" } else { "s" }, a.pos.len()), span));
     }
     match (slot, name) {
+        (Value::Grid(g), "rotate") => {
+            // 90° clockwise: the old bottom-left corner becomes the top-left.
+            let (rows, cols) = (g.rows, g.cols);
+            let cells = (0..cols).flat_map(|r| (0..rows).map(move |c| (r, c))).map(|(r, c)| g.cells[((rows - 1 - c) * cols + r) as usize].clone()).collect();
+            *g = Rc::new(GridV { rows: cols, cols: rows, cells });
+            Ok(Value::Unit)
+        }
+        (Value::Grid(g), "flip") => {
+            // Mirror left to right: each row reversed.
+            let cols = (g.cols as usize).max(1);
+            for row in Rc::make_mut(g).cells.chunks_mut(cols) {
+                row.reverse();
+            }
+            Ok(Value::Unit)
+        }
         (Value::List(xs), "push") => {
             Rc::make_mut(xs).push(arg0("a value")?);
             Ok(Value::Unit)
@@ -741,6 +755,24 @@ fn max_method_args(name: &str) -> Option<usize> {
     })
 }
 
+/// The named parameters of the methods in `max_method_args`, so a misspelled
+/// or unsupported name (`n.to_string(base = 2)`) is an error, not ignored.
+fn method_named_params(name: &str) -> &'static [&'static str] {
+    match name {
+        "int" => &["base"],
+        "to_string" => &["sep"],
+        "starts_with" => &["at"],
+        "enumerate" => &["start"],
+        "min" | "max" => &["count"],
+        "to_sorted" => &["by", "desc"],
+        "scan" => &["init", "f"],
+        "take" | "skip" => &["n"],
+        "combinations" => &["k"],
+        "zip" | "intersection" => &["other"],
+        _ => &[],
+    }
+}
+
 pub fn call_method(it: &mut Interp, recv: Value, name: &str, a: Args, span: Span) -> Result<Value> {
     if let Some(max) = max_method_args(name) {
         let got = a.pos.len() + a.named.len();
@@ -755,6 +787,10 @@ pub fn call_method(it: &mut Interp, recv: Value, name: &str, a: Args, span: Span
                 _ => "",
             };
             return Err(Error::runtime(format!("`{name}` takes {takes}, got {got}{hint}"), span));
+        }
+        let allowed = method_named_params(name);
+        if let Some((n, _)) = a.named.iter().find(|(n, _)| !allowed.contains(&&**n)) {
+            return Err(Error::runtime(format!("`{name}` has no parameter named `{n}`"), span));
         }
     }
     // Type-specific methods first.
@@ -822,7 +858,10 @@ pub fn call_method(it: &mut Interp, recv: Value, name: &str, a: Args, span: Span
         }
         (Value::Str(s), "to_char_grid") => return parse_grid(s, false, span),
         (Value::Str(s), "to_digit_grid") => return parse_grid(s, true, span),
-        (Value::Str(_), "to_string") => return Ok(recv.clone()),
+        (Value::Str(_), "to_string") => {
+            a.check(0, &[], name, span)?;
+            return Ok(recv.clone());
+        }
         (Value::Char(c), "is_digit") => return Ok(Value::Bool(c.is_ascii_digit())),
         (Value::Char(c), "is_letter") => return Ok(Value::Bool(c.is_ascii_alphabetic())),
         (Value::Char(c), "digit") => {
@@ -842,8 +881,14 @@ pub fn call_method(it: &mut Interp, recv: Value, name: &str, a: Args, span: Span
             };
             return Ok(Value::point(r, col));
         }
-        (Value::Char(c), "to_string") => return Ok(Value::Str((*c as char).to_string().into())),
-        (Value::Int(n), "to_string") => return Ok(Value::Str(n.to_string().into())),
+        (Value::Char(c), "to_string") => {
+            a.check(0, &[], name, span)?;
+            return Ok(Value::Str((*c as char).to_string().into()));
+        }
+        (Value::Int(n), "to_string") => {
+            a.check(0, &[], name, span)?;
+            return Ok(Value::Str(n.to_string().into()));
+        }
         (Value::Int(n), "digits") => {
             let digits = n.unsigned_abs().to_string().bytes().map(|b| Value::Int((b - b'0') as i128)).collect();
             return Ok(chain_of(digits, span));

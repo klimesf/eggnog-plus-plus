@@ -48,7 +48,7 @@ trailing newline is stripped, as the spec says.
   `in` skips the check on a Set or Map that removals left mostly empty.
   The memo rule "don't change a captured variable after the `memo fun` is
   defined" is **not** checked.
-- **No floats** yet.
+- **No floats**: eggnog++ has none (SPEC.md, Not included).
 - **Extras not in SPEC.md:** `print(…)` (to stderr).
 - Iterating a `Set` or `Map` has no defined order.
 

@@ -1,0 +1,3 @@
+fun half(x: float) -> int:
+  0
+half(1)

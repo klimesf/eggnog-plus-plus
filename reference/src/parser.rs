@@ -603,7 +603,6 @@ impl<'a> Parser<'a> {
             "bool" => (Type::Bool, 0),
             "char" => (Type::Char, 0),
             "string" => (Type::Str, 0),
-            "float" => (Type::Float, 0),
             "Set" => (Type::Container("Set", Vec::new()), 1),
             "Map" => (Type::Container("Map", Vec::new()), 2),
             "Queue" => (Type::Container("Queue", Vec::new()), 1),
@@ -612,7 +611,11 @@ impl<'a> Parser<'a> {
             "Grid" => (Type::Container("Grid", Vec::new()), 1),
             _ if is_pascal(&name) && args.is_empty() => return Ok(Type::Named(name)),
             _ => {
-                let hint = if &*name == "str" { "; did you mean `string`?" } else { "" };
+                let hint = match &*name {
+                    "str" => "; did you mean `string`?",
+                    "float" => "; eggnog++ has no floats",
+                    _ => "",
+                };
                 return Err(Error::parse(format!("unknown type `{name}`{hint}"), span));
             }
         };

@@ -114,7 +114,7 @@
     "type": {
       "patterns": [
         {
-          "match": "\\b(int|float|char|string|bool)\\b",
+          "match": "\\b(int|char|string|bool)\\b",
           "name": "support.type.primitive.eggnog"
         },
         {

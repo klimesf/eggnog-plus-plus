@@ -1,0 +1,26 @@
+let tile = "abc\ndef".to_char_grid()
+
+let g = tile
+g.rotate()
+assert g.to_string() == "da\neb\nfc"
+assert tile.to_string() == "abc\ndef"
+assert (g.rows(), g.cols()) == (3, 2)
+
+let f = tile
+f.flip()
+assert f.to_string() == "cba\nfed"
+
+let orientations = Set()
+let o = tile
+for _ in 0..4:
+  orientations.add(o.to_string())
+  let m = o
+  m.flip()
+  orientations.add(m.to_string())
+  o.rotate()
+assert o.to_string() == tile.to_string()
+assert orientations.len() == 8
+
+let tiles = [tile, tile]
+tiles[1].rotate()
+tiles[1].to_string() + "|" + tiles[0].to_string()

@@ -67,6 +67,8 @@
     { "name": "positions", "on": "Grid", "sig": "positions()", "doc": "Lazy chain of all points, row by row." },
     { "name": "neighbors4", "on": "Grid", "sig": "neighbors4(p)", "doc": "Lazy chain of the in-bounds neighbors in `Dirs4` order." },
     { "name": "neighbors8", "on": "Grid", "sig": "neighbors8(p)", "doc": "Lazy chain of the in-bounds neighbors in `Dirs8` order." },
+    { "name": "rotate", "on": "Grid", "sig": "rotate()", "doc": "Turns the grid 90° clockwise **in place**; rows and columns swap sizes." },
+    { "name": "flip", "on": "Grid", "sig": "flip()", "doc": "Mirrors the grid left to right **in place** (each row reversed)." },
     { "name": "print", "on": "Grid", "sig": "print()", "doc": "Prints the grid (to stderr), for debugging." },
 
     { "name": "map", "on": "chain", "sig": "map(x => …)", "doc": "Lazy: transforms each element." },

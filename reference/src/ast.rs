@@ -183,7 +183,6 @@ pub enum Type {
     Bool,
     Char,
     Str,
-    Float,
     List(Box<Type>),
     Tuple(Vec<Type>),
     /// `Set<T>`, `Map<K, V>`, `Queue<T>`, `Stack<T>`, `MinQueue<T>`, `Grid<T>`

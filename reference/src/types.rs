@@ -17,7 +17,6 @@ impl fmt::Display for Type {
             Type::Bool => write!(f, "bool"),
             Type::Char => write!(f, "char"),
             Type::Str => write!(f, "string"),
-            Type::Float => write!(f, "float"),
             Type::List(t) => write!(f, "[{t}]"),
             Type::Tuple(ts) => {
                 write!(f, "(")?;
