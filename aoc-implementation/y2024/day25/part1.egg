@@ -1,0 +1,57 @@
+let keys = []
+let locks = []
+
+for schema in input.split("\n\n"):
+  let schema = schema.lines().to_list()
+  let pins = (0..5).map(pin => (0..schema.len())
+    .count(schema[it][pin] == '#') - 1) # top / bottom row isn't part of the pin
+    .to_list()
+  if schema[0] == "#####": locks.push(pins)
+  else: keys.push(pins)
+
+keys.map(k => locks.count(
+  l => k.zip(l).all((a, b) => a + b <= 5)
+)).sum()
+
+test """
+#####
+.####
+.####
+.####
+.#.#.
+.#...
+.....
+
+#####
+##.##
+.#.##
+...##
+...#.
+...#.
+.....
+
+.....
+#....
+#....
+#...#
+#.#.#
+#.###
+#####
+
+.....
+.....
+#.#..
+###..
+###.#
+###.#
+#####
+
+.....
+.....
+.....
+#....
+#.#..
+#.#.#
+#####
+""" == 3
+test file("input.txt") == 3690
