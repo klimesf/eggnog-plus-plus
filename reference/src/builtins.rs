@@ -1,10 +1,11 @@
 //! The standard library: operators, indexing, global functions and methods.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::VecDeque;
 use std::rc::Rc;
 
 use crate::ast::{BinOp, Name, Type, UnOp};
 use crate::error::{Error, Result, Span};
+use crate::fxhash::FastSet;
 use crate::interp::{Interp, describe};
 use crate::value::*;
 
@@ -545,7 +546,7 @@ pub fn call_global(it: &mut Interp, name: &str, a: Args, span: Span) -> Result<V
         }
         "Set" => {
             a.check(1, &[], name, span)?;
-            let mut s = HashSet::new();
+            let mut s = FastSet::default();
             if let Some(x) = a.pos.first() {
                 s.insert(x.clone());
             }

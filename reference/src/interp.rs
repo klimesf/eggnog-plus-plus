@@ -1,7 +1,7 @@
 //! The tree-walking evaluator: statements, expressions, places, calls and
 //! lazy chains.
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 use std::path::{Component, Path, PathBuf};
 use std::rc::Rc;
 
@@ -9,6 +9,7 @@ use crate::types;
 use crate::ast::*;
 use crate::builtins::{self, Args};
 use crate::error::{self, Error, Result, Span};
+use crate::fxhash::FastSet;
 use crate::value::*;
 
 pub enum Flow {
@@ -38,12 +39,12 @@ pub struct Interp {
     pub env: Env,
     pub base_dir: PathBuf,
     /// Names of the declared structs and enums.
-    type_names: HashSet<Name>,
+    type_names: FastSet<Name>,
     /// Names brought in by `import`; a local `fun` can't reuse one.
-    imported: HashSet<Name>,
+    imported: FastSet<Name>,
     /// In a named test: the script's top-level variables, which the test must
     /// define itself if the functions it calls use them.
-    pub script_vars: HashSet<Name>,
+    pub script_vars: FastSet<Name>,
 }
 
 /// A parsed library file, shared by every import of it, so its types are the
@@ -127,6 +128,7 @@ impl Interp {
     pub fn in_scope<R>(&mut self, scope: Env, f: impl FnOnce(&mut Self) -> Result<R>) -> Result<R> {
         let r = self.in_env(scope.clone(), f);
         scope.borrow_mut().vars.retain(|_, v| !matches!(v, Value::Func(_)));
+        recycle_scope(scope);
         r
     }
 
@@ -998,7 +1000,13 @@ impl Interp {
                 }
             }
         }
-        let flow = self.in_scope(call_env.clone(), |s| s.exec_stmts(&decl.body))?;
+        // The inout values are read before the scope ends, so it can be reused.
+        let (flow, outs) = self.in_scope(call_env, |s| {
+            let flow = s.exec_stmts(&decl.body)?;
+            let scope = s.env.borrow();
+            let outs: Vec<Value> = refs.iter().map(|(idx, _)| scope.vars.get(&decl.params[*idx].name).cloned().unwrap()).collect();
+            Ok((flow, outs))
+        })?;
         let explicit_return = matches!(flow, Flow::Return(_));
         let result = match flow {
             Flow::Return(v) | Flow::Normal(Some(v)) => v,
@@ -1021,8 +1029,7 @@ impl Interp {
             }
             None => Value::Unit,
         };
-        for (idx, place) in refs {
-            let v = call_env.borrow().vars.get(&decl.params[idx].name).cloned().unwrap();
+        for ((_, place), v) in refs.into_iter().zip(outs) {
             self.with_place(&place, true, |slot| {
                 *slot = v;
                 Ok(())

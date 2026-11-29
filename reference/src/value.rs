@@ -5,25 +5,26 @@
 
 use std::cell::RefCell;
 use std::cmp::Ordering;
-use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
+use std::collections::{BinaryHeap, VecDeque};
 use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::rc::Rc;
 
 use crate::ast::{FunDecl, Lambda, Name, TypeDecl, VariantDecl};
+use crate::fxhash::{FastMap, FastSet};
 
 pub type Env = Rc<RefCell<Scope>>;
 
 #[derive(Default)]
 pub struct Scope {
-    pub vars: HashMap<Name, Value>,
+    pub vars: FastMap<Name, Value>,
     pub parent: Option<Env>,
     /// Parameters that may not be changed (everything that isn't `inout`).
-    pub readonly: HashSet<Name>,
+    pub readonly: FastSet<Name>,
     /// The outermost scope of the script, a function call or a lambda.
     pub boundary: bool,
     /// Names bound by a `match` variant pattern: copies of the fields, read-only.
-    pub bound: HashSet<Name>,
+    pub bound: FastSet<Name>,
 }
 
 pub fn new_boundary(parent: Option<Env>) -> Env {
@@ -33,7 +34,39 @@ pub fn new_boundary(parent: Option<Env>) -> Env {
 }
 
 pub fn new_scope(parent: Option<Env>) -> Env {
-    Rc::new(RefCell::new(Scope { vars: HashMap::new(), parent, readonly: HashSet::new(), boundary: false, bound: HashSet::new() }))
+    if let Some(e) = SCOPE_POOL.with(|p| p.borrow_mut().pop()) {
+        e.borrow_mut().parent = parent;
+        return e;
+    }
+    Rc::new(RefCell::new(Scope { vars: FastMap::default(), parent, readonly: FastSet::default(), boundary: false, bound: FastSet::default() }))
+}
+
+/// Keeps a finished scope for the next `new_scope`, unless something still
+/// holds it (a lambda or local `fun` that captured it). Reusing it keeps its
+/// maps' capacity, so a loop body or a call doesn't allocate and grow fresh
+/// maps every time (2024 d22 profile).
+pub fn recycle_scope(e: Env) {
+    if Rc::strong_count(&e) != 1 || Rc::weak_count(&e) != 0 {
+        return;
+    }
+    {
+        let mut s = e.borrow_mut();
+        s.vars.clear();
+        s.readonly.clear();
+        s.bound.clear();
+        s.boundary = false;
+        s.parent = None;
+    }
+    SCOPE_POOL.with(|p| {
+        let mut p = p.borrow_mut();
+        if p.len() < 256 {
+            p.push(e);
+        }
+    });
+}
+
+thread_local! {
+    static SCOPE_POOL: RefCell<Vec<Env>> = const { RefCell::new(Vec::new()) };
 }
 
 #[derive(Clone)]
@@ -45,7 +78,7 @@ pub enum Value {
     Str(Rc<str>),
     Tuple(Rc<Vec<Value>>),
     List(Rc<Vec<Value>>),
-    Set(Rc<HashSet<Value>>),
+    Set(Rc<FastSet<Value>>),
     Map(Rc<MapV>),
     Queue(Rc<VecDeque<Value>>),
     Stack(Rc<Vec<Value>>),
@@ -68,7 +101,7 @@ pub enum Value {
 
 #[derive(Clone, Default)]
 pub struct MapV {
-    pub map: HashMap<Value, Value>,
+    pub map: FastMap<Value, Value>,
     pub default: Option<Value>,
 }
 
@@ -180,7 +213,7 @@ impl VariantDef {
 pub struct Func {
     pub decl: Rc<FunDecl>,
     pub env: Env,
-    pub cache: RefCell<HashMap<Vec<Value>, Value>>,
+    pub cache: RefCell<FastMap<Vec<Value>, Value>>,
 }
 
 pub struct LambdaV {

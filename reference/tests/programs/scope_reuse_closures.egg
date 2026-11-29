@@ -1,0 +1,9 @@
+# Each pass of the loop gets its own `i`, also for a local fun and a lambda
+# that use it, even though the interpreter reuses finished scopes.
+let total = 0
+for i in 0..3:
+  fun shifted(x: int) -> int:
+    x + i
+  let j = i * 10
+  total += [1, 2].map(shifted(it) + j).sum()
+total

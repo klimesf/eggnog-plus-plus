@@ -7,6 +7,7 @@
 pub mod ast;
 pub mod builtins;
 pub mod error;
+pub mod fxhash;
 pub mod interp;
 pub mod lexer;
 pub mod parser;
@@ -111,7 +112,7 @@ pub fn run_tests(program: &Program, base_dir: &Path) -> Vec<TestResult> {
     results
 }
 
-fn pattern_names(p: &ast::Pattern, out: &mut std::collections::HashSet<ast::Name>) {
+fn pattern_names(p: &ast::Pattern, out: &mut fxhash::FastSet<ast::Name>) {
     match p {
         ast::Pattern::Name(n) => {
             out.insert(n.clone());
