@@ -1,0 +1,21 @@
+let grid = input.to_digit_grid()
+
+let basins = []
+for low_point in grid.positions().filter(grid.neighbors4(it).all(n => grid[n] > grid[it])):
+  let visited = Set()
+  let queue = Queue(low_point)
+  while p = queue.pop():
+    if grid[p] == 9 or !visited.add(p): continue
+    for n in grid.neighbors4(p): queue.push(n)
+  basins.push(visited.len())
+
+basins.max(count = 3).product()
+
+test """
+2199943210
+3987894921
+9856789892
+8767896789
+9899965678
+""" == 1134
+test file("input.txt") == 1110780

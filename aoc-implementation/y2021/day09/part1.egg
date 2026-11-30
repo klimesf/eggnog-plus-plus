@@ -1,0 +1,15 @@
+let grid = input.to_digit_grid()
+
+grid.positions()
+  .filter(grid.neighbors4(it).all(n => grid[n] > grid[it]))
+  .map(grid[it] + 1)
+  .sum()
+
+test """
+2199943210
+3987894921
+9856789892
+8767896789
+9899965678
+""" == 15
+test file("input.txt") == 532
