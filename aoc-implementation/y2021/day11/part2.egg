@@ -1,0 +1,28 @@
+let grid = input.to_digit_grid()
+
+fun flashes() -> int:
+  let flashed = Set()
+  fun flash(pos: (int, int)):
+    grid[pos] += 1
+    if grid[pos] <= 9 or !flashed.add(pos): return
+    for n in grid.neighbors8(pos): flash(n)
+
+  for p in grid.positions(): flash(p)
+  for p in flashed: grid[p] = 0
+  flashed.len()
+
+(1..).find(_=> flashes() == grid.rows() * grid.cols())
+
+test """
+5483143223
+2745854711
+5264556173
+6141336146
+6357385478
+4167524645
+2176841721
+6882881134
+4846848554
+5283751526
+""" == 195
+test file("input.txt") == 351
