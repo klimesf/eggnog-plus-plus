@@ -79,7 +79,7 @@
     { "name": "scan", "on": "chain", "sig": "scan(init, (acc, x) => …)", "doc": "Lazy: each running value of the accumulator (`init` itself is not yielded)." },
     { "name": "take", "on": "chain", "sig": "take(n)", "doc": "Lazy: the first `n` elements; stops pulling after them." },
     { "name": "skip", "on": "chain", "sig": "skip(n)", "doc": "Lazy: everything after the first `n`." },
-    { "name": "rev", "on": "list · string · range", "sig": "rev()", "doc": "Lazy: reverse order. Not available after map/filter/…" },
+    { "name": "rev", "on": "list · string · range · Stack · Queue", "sig": "rev()", "doc": "Lazy: reverse order. Not available after map/filter/…" },
     { "name": "sum", "on": "chain", "sig": "sum()", "doc": "Adds all elements (0 when empty). Works on points too." },
     { "name": "product", "on": "chain", "sig": "product()", "doc": "Multiplies all elements (1 when empty). Ints only; traps on overflow." },
     { "name": "count", "on": "chain", "sig": "count(x?)", "doc": "Number of elements; with a predicate, the ones it holds for (`xs.count(it > 4)`); with a char/value, the equal ones (`s.count('(')`)." },

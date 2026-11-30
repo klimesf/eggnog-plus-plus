@@ -924,6 +924,9 @@ pub fn call_method(it: &mut Interp, recv: Value, name: &str, a: Args, span: Span
                 span,
             ));
         }
+        if name == "rev" && matches!(recv, Value::Set(_) | Value::Map(_)) {
+            return Err(Error::runtime(format!("{} has no order, so it has no `rev()`", describe(&recv)), span));
+        }
         let chain = to_chain(&recv, span)?;
         return chain_method(it, &chain, name, a, span);
     }
@@ -1025,7 +1028,7 @@ pub fn chain_method(it: &mut Interp, chain: &ChainV, name: &str, a: Args, span: 
         }
         "rev" => {
             if !chain.stages.is_empty() {
-                return Err(Error::runtime("rev() works only on lists, strings and ranges, not on a chain with map/filter/…", span));
+                return Err(Error::runtime("rev() works only on lists, strings, ranges, stacks and queues, not on a chain with map/filter/…", span));
             }
             let source = match &chain.source {
                 Source::Values { items, rev } => Source::Values { items: items.clone(), rev: !rev },
@@ -1033,7 +1036,7 @@ pub fn chain_method(it: &mut Interp, chain: &ChainV, name: &str, a: Args, span: 
                 Source::Range { start, end: Some(e), rev } => Source::Range { start: *start, end: Some(*e), rev: !rev },
                 Source::Range { end: None, .. } => return Err(Error::runtime("can't reverse a range without an end", span)),
                 Source::Arrangements { .. } => {
-                    return Err(Error::runtime("rev() works only on lists, strings and ranges, not on permutations or combinations", span))
+                    return Err(Error::runtime("rev() works only on lists, strings, ranges, stacks and queues, not on permutations or combinations", span))
                 }
             };
             Ok(Value::Chain(Rc::new(ChainV { source, stages: Vec::new(), span })))

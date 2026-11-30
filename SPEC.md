@@ -207,7 +207,7 @@ A container constructor's arguments are the same as one `push`/`add`: `Set(start
 - `xs.push(x)`, `xs[i]`, `xs.len()`. `xs.first()` / `xs.last()` are maybe-values, so they trap on an empty list.
 - `[x] * n` is a list of `n` copies of `x`. Under value semantics the copies are independent: `[Stack()] * 3` is three separate stacks (unlike Python's `[[]] * 3`).
 - Slicing: `xs[a..b]`, `xs[a..]`, `xs[..b]` → a new list (a copy).
-- `xs.rev()` is a lazy chain in reverse order. `rev()` exists only on lists, strings and ranges, not on other chains.
+- `xs.rev()` is a lazy chain in reverse order. `rev()` exists only on lists, strings, ranges, stacks and queues, not on other chains.
 - **Indexing gives a place, not a copy.** `xs[i].push(x)`, `xs[i] += 1` and `grid[p] = '#'` change the element inside the container. The same goes for nested places like `xs[i][j]` and `m[k].push(x)`.
 - Destructuring: `let [a, b, c] = xs` binds the elements of a list and traps if the length doesn't match. Typical use: `let [n, from, to] = line.ints().to_list()`.
 
@@ -217,6 +217,7 @@ A container constructor's arguments are the same as one `push`/`add`: `Set(start
 - `stack.top()` returns the top element without removing it (a maybe-value).
 - `stack.pop_many(n)` removes the top `n` elements and returns them as a list in stack order (bottom to top). It traps if the stack has fewer than `n`.
 - `stack.push_all(xs)` pushes every element of a list or chain, in order. So `a.push_all(b.pop_many(n))` moves a block and keeps its order, and `.rev()` in between reverses it.
+- Both are chains, in the order the elements went in: a `Stack` from bottom to top (like `pop_many`), a `Queue` from front to back. Iterating doesn't remove anything. `rev()` gives the other order, so `stack.rev()` reads from the top: `expected.rev().scan(0, (acc, c) => acc * 5 + score(c)).last()` (2021 d10).
 - Swapping `Queue` for `Stack` turns the iterative BFS into an iterative DFS.
 
 ### MinQueue

@@ -1,0 +1,10 @@
+let s = Stack()
+for c in "abc": s.push(c)
+let q = Queue(1)
+q.push(2)
+q.push(3)
+assert s.to_string(sep = "") == "abc"
+assert s.rev().to_string(sep = "") == "cba"
+assert q.rev().to_list() == [3, 2, 1]
+assert s.len() == 3
+q.map(it * 10).sum()
