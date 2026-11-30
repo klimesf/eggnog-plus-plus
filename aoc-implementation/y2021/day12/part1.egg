@@ -1,0 +1,59 @@
+fun small(cave: string) -> bool:
+  cave.chars().all('a' <= it and it <= 'z')
+
+let graph = Map(default = [])
+for edge in input.lines():
+  let (from, to) = edge.split_once("-")
+  graph[from].push(to)
+  graph[to].push(from)
+
+memo fun paths(cave: string, visited: Set<string>) -> int:
+  if cave == "end": return 1
+  let visited = visited
+  if small(cave): visited.add(cave)
+  graph[cave].filter(it !in visited).map(paths(it, visited)).sum()
+
+paths("start", Set())
+
+test """
+start-A
+start-b
+A-c
+A-b
+b-d
+A-end
+b-end
+""" == 10
+test """
+dc-end
+HN-start
+start-kj
+dc-start
+dc-HN
+LN-dc
+HN-end
+kj-sa
+kj-HN
+kj-dc
+""" == 19
+test """
+fs-end
+he-DX
+fs-he
+start-DX
+pj-DX
+end-zg
+zg-sl
+zg-pj
+pj-he
+RW-he
+fs-DX
+pj-RW
+zg-RW
+start-pj
+he-WI
+zg-he
+pj-fs
+start-RW
+""" == 226
+test file("input.txt") == 3450
