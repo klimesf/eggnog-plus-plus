@@ -1,0 +1,28 @@
+let counts = Map(default = 0)
+for i in input.ints(): counts[i] += 1
+counts.keys().to_sorted(by = counts[it], desc = true).take(3).product()
+
+test """
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+""" == 186276
+test file("input.txt") == 41573070
