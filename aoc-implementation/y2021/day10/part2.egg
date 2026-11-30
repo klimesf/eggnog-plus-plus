@@ -1,0 +1,38 @@
+fun score(c: char) -> int:
+  match c:
+    ')': 1
+    ']': 2
+    '}': 3
+    '>': 4
+
+fun completion_score(s: string) -> int:
+  let expected = Stack()
+  for c in s:
+    match c:
+      '(': expected.push(')')
+      '[': expected.push(']')
+      '{': expected.push('}')
+      '<': expected.push('>')
+      _: if expected.pop() != c: return 0
+
+  expected
+    .rev()
+    .scan(0, (acc, c) => acc * 5 + score(c))
+    .last()
+
+let points = input.lines().map(completion_score(it)).filter(it != 0).to_sorted()
+points[points.len() / 2]
+
+test """
+[({(<(())[]>[[{[]{<()<>>
+[(()[<>])]({[<{<<[]>>(
+{([(<{}[<>[]}>{[]{[(<()>
+(((({<>}<{<{<>}{[]{[]{}
+[[<[([]))<([[{}[[()]]]
+[{[{({}]{}}([{[{{{}}([]
+{<[[]]>}<{[{[{[]{()[[[]
+[<(<(<(<{}))><([]([]()
+<{([([[(<>()){}]>(<<{{
+<{([{{}}[<[[[<>{}]]]>[]]
+""" == 288957
+test file("input.txt") == 2924734236

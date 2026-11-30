@@ -1,0 +1,35 @@
+fun score(c: char) -> int:
+  match c:
+    ')': 3
+    ']': 57
+    '}': 1197
+    '>': 25137
+
+fun syntax_error_score(s: string) -> int:
+  let expected = Stack()
+  for c in s:
+    match c:
+      '(': expected.push(')')
+      '[': expected.push(']')
+      '{': expected.push('}')
+      '<': expected.push('>')
+      _: if expected.pop() != c: return score(c)
+  0
+
+input.lines()
+  .map(syntax_error_score(it))
+  .sum()
+
+test """
+[({(<(())[]>[[{[]{<()<>>
+[(()[<>])]({[<{<<[]>>(
+{([(<{}[<>[]}>{[]{[(<()>
+(((({<>}<{<{<>}{[]{[]{}
+[[<[([]))<([[{}[[()]]]
+[{[{({}]{}}([{[{{{}}([]
+{<[[]]>}<{[{[{[]{()[[[]
+[<(<(<(<{}))><([]([]()
+<{([([[(<>()){}]>(<<{{
+<{([{{}}[<[[[<>{}]]]>[]]
+""" == 26397
+test file("input.txt") == 343863
