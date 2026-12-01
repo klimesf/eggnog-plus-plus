@@ -1,0 +1,20 @@
+let counts = Map(default = 0)
+for c in input.chars(): counts[c] += 1
+
+let waypoints = "roygbv"
+let steps = 0
+let pos = 0
+for next in "rvbgyo": # backwards from r to maximise distance
+  if counts[next] == 0: continue
+  while true:
+    pos = (pos + 1) % waypoints.len()
+    steps += 1
+    if waypoints[pos] == next: break
+  steps += waypoints.len() * (counts[next] - 1)
+steps
+
+test "rybryb" == 32
+test "vrvbvg" == 33
+test "groovyyoyo" == 55
+test "roygbvroygbvroygbv" == 103
+test file("input.txt") == 5965

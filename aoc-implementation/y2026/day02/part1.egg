@@ -1,0 +1,14 @@
+let waypoints = "roygbv"
+let pos = 0
+let steps = 0
+for c in input.chars():
+  while true:
+    steps += 1
+    pos = (pos + 1) % waypoints.len()
+    if waypoints[pos] == c: break
+steps
+
+test "roygbv" == 11
+test "vbgyor" == 30
+test "vvvvvv" == 35
+test file("input.txt") == 3604
