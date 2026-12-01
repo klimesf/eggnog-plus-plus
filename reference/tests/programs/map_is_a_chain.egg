@@ -1,0 +1,5 @@
+let m = Map()
+m["a"] = 2
+m["b"] = 5
+m["c"] = 1
+m.filter((_, v) => v > 1).map((k, v) => k + v.to_string()).to_sorted().to_string(sep = ",")
