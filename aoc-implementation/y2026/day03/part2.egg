@@ -1,0 +1,45 @@
+let grid = input.to_char_grid()
+
+fun tree(pos: (int, int)) -> bool:
+  pos in grid and grid[pos] == '#'
+
+let total = 0
+for [a, b] in grid.positions().filter(grid[it] == '#').combinations(2):
+  let (dr, dc) = b - a
+  let perpendicular = (dc, -dr)
+  if tree(a + perpendicular) and tree(b + perpendicular): total += 1
+total / 2 # combinations come in row-major order, so perpendicular points to the square from 2 of 4 of its edges
+
+test """
+.#...
+....#
+.....
+#....
+...#.
+""" == 1
+test """
+#.#.#
+.....
+#.#.#
+.....
+#.#.#
+""" == 6
+test """
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+""" == 6
+test """
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+""" == 196
+test file("input.txt") == 1317

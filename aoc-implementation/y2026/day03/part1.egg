@@ -1,0 +1,33 @@
+let grid = input.to_char_grid()
+
+fun tree(r: int, c: int) -> bool:
+  (r, c) in grid and grid[(r, c)] == '#'
+
+let total = 0
+for (r, c) in grid.positions().filter(grid[it] == '#'):
+  for size in 1..grid.cols() - c:
+    if tree(r, c + size) and tree(r + size, c) and tree(r + size, c + size): total += 1
+total
+
+test """
+#...#
+.....
+.....
+.....
+#...#
+""" == 1
+test """
+#.#.#
+.....
+#.#.#
+.....
+#.#.#
+""" == 5
+test """
+#####
+#####
+#####
+#####
+#####
+""" == 30
+test file("input.txt") == 294
