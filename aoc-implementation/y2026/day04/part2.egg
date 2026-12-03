@@ -1,0 +1,28 @@
+fun prints(barcode: string, len: int) -> bool:
+  let instructions = ['?'] * len
+  for i in 0..barcode.len():
+    if barcode[i] == '?': continue
+    if instructions[i % len] == '?': instructions[i % len] = barcode[i]
+    else if instructions[i % len] != barcode[i]: return false
+  true
+
+let barcode = input.lines().to_string()
+(1..=barcode.len()).find(prints(barcode, it))
+
+test """
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+""" == 16
+test file("input.txt") == 1995
