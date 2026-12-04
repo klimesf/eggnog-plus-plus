@@ -1,0 +1,36 @@
+fun octal(n: int) -> int:
+  let n = n
+  let digits = [n % 8]
+  n /= 8
+  while n > 0:
+    digits.push(n % 8)
+    n /= 8
+  digits.rev().scan(0, (acc, n) => acc * 10 + n).last()
+
+fun press(button: string, val: int) -> int:
+  if button.starts_with("*"):
+    return val * button[1..].int()
+  if button.starts_with("/"):
+    return val / button[1..].int()
+  if "->" in button:
+    let (a, b) = button.split_once("->")
+    let a = a.int()
+    let b = b.int()
+    return val.digits().map(if it == a then b else it).to_string().int()
+  if button == "oct":
+    return octal(val)
+  if button == "bksp":
+    return val / 10
+  return val * 10 + button.int()
+
+let buttons = input.split(" ").map(it[1..it.len() - 1]).to_list()
+let reachable = Set()
+fun explore(val: int, presses: int):
+  if presses > 3: return
+  reachable.add(val)
+  for button in buttons: explore(press(button, val), presses + 1)
+explore(0, 0)
+reachable.sum()
+
+test "[9] [*9] [/2] [1->9] [oct] [bksp]" == 4268
+test file("input.txt") == 16122
