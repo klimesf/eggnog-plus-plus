@@ -1,28 +1,18 @@
-fun groups(conditions: string) -> [int]:
-  let ctr = 0
-  let ans = []
-  for c in conditions.chars():
-    match c:
-      '?': return ans
-      '#': ctr += 1
-      '.':
-        if ctr > 0: ans.push(ctr)
-        ctr = 0
-  if ctr > 0: ans.push(ctr)
-  ans
-
 fun arrangements(conditions: string, sizes: [int]) -> int:
-  let groups = groups(conditions)
-  if groups.len() > sizes.len(): return 0
-  for i in 0..groups.len(): if groups[i] != sizes[i]: return 0
-  let remaining = conditions.count('?')
-  if remaining == 0: return if groups == sizes then 1 else 0
-  if conditions.count('#') + remaining < sizes.sum(): return 0
+  let len = conditions.len()
 
-  let n = conditions.chars().position(it == '?')
-  let nc1 = conditions[0..n] + '.' + conditions[n + 1..]
-  let nc2 = conditions[0..n] + '#' + conditions[n + 1..]
-  arrangements(nc1, sizes) + arrangements(nc2, sizes)
+  fun fits(start: int, size: int) -> bool:
+    let end = start + size - 1
+    end < len and (start..=end).all(conditions[it] != '.') and (end + 1 == len or conditions[end + 1] != '#')
+
+  memo fun count(group: int, pos: int) -> int:
+    if pos >= len: return if group >= sizes.len() then 1 else 0
+    let total = 0
+    if conditions[pos] != '#': total += count(group, pos + 1)
+    if group < sizes.len() and fits(pos, sizes[group]): total += count(group + 1, pos + sizes[group] + 1)
+    total
+
+  count(0, 0)
 
 input.lines()
   .map(it.split_once(" "))
