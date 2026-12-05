@@ -1,0 +1,5 @@
+#solved in graphviz
+# neato -Tsvg -Gmode=major -Nshape=plaintext -Nfontsize=8 -Nmargin=0 -Nwidth=0 -Nheight=0 input.dot -o input.svg
+887
+
+test file("input.txt") == 887

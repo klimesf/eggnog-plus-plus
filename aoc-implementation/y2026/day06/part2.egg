@@ -1,0 +1,4 @@
+# solved in graphviz
+"30,53"
+
+test file("input.txt") == "30,53"
