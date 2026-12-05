@@ -106,3 +106,7 @@ A wrong algorithm can still give the right answer on your input. In 2023 d10 par
 ## A total that adds up doesn't prove the parts are right
 
 A control sum, like checking that all the pieces of a split add up to the whole (2023 d19: every accepted and rejected range together is `pow(4000, 4)`), catches pieces that overlap or go missing. It can't catch a mistake that moves weight from one piece to another: a split one off moves values between the two sides, and the total stays the same. Test the pieces themselves on a small case you can count by hand.
+
+## Let a memoized search decide one piece of input per call
+
+When a `memo fun` places things along the input, the state decides which checks you have to write by hand. 2023 d12's first working version used `rec(group, start)`, "this group starts exactly here": the cells between groups belonged to no call, so it needed a `break` loop for the gap after each group, the same loop again before the first group, an `.all(… != '#')` after the last, and a check on the cell before each group. With `count(group, pos)`, "the ways to place the remaining groups from this cell on", each call decides one cell: leave it empty (only if it isn't `#`) or start the next group there. Every gap check falls out of the structure, the end of the row counts 1 only when all groups are placed, and each call does two things instead of looping over every later start (part 2: 1.26 s → 768 ms).
