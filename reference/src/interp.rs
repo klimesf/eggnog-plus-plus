@@ -482,7 +482,21 @@ impl Interp {
                 let place = self
                     .place(target)?
                     .ok_or_else(|| Error::runtime("can only assign to a variable or an element of one", target.span))?;
+                let whole_variable = place.keys.is_empty();
                 self.with_place(&place, true, |slot| {
+                    // A variable keeps its type; only a new `let` may change it.
+                    if whole_variable && slot.type_name() != new.type_name() && !matches!(slot, Value::Unit) {
+                        return Err(Error::runtime(
+                            format!(
+                                "`{}` is a {}, so it can't be assigned a {}; declare a new variable with `let {} = …`",
+                                place.root,
+                                slot.type_name(),
+                                new.type_name(),
+                                place.root
+                            ),
+                            stmt.span,
+                        ));
+                    }
                     *slot = new;
                     Ok(())
                 })?;

@@ -1,0 +1,7 @@
+let (raw, rest) = "1,2\n\nfold".split_once("\n\n")
+let raw = raw.lines().to_set()
+let n = 1
+n = n + 1
+let best = Set()
+best = raw
+n + best.len()

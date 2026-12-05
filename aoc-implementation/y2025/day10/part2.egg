@@ -5,7 +5,7 @@ fun xor(buttons: [int]) -> int:
 
 fun fewest_presses(machine: string) -> int:
   let (buttons, joltages) = machine.split_once("{")
-  buttons = buttons.split(" ")
+  let buttons = buttons.split(" ")
     .filter(it.starts_with("("))
     .map(it.ints().to_list())
     .to_list()

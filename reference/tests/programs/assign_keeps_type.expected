@@ -1,0 +1,1 @@
+error: `dots` is a string, so it can't be assigned a Set; declare a new variable with `let dots = …`
