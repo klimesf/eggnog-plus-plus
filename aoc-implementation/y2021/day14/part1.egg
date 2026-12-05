@@ -1,0 +1,46 @@
+let (template, rules) = input.split_once("\n\n")
+let rules = rules.lines()
+  .map(it.split_once(" -> "))
+  .map((l, r) => ((l[0], l[1]), r[0]))
+  .to_map()
+
+let counts = Map(default = 0)
+
+fun insertion(a: char, b: char, step: int):
+  if step == 10:
+    counts[a] += 1
+    return
+  if (a, b) !in rules:
+    insertion(a, b, step + 1)
+  else:
+    let c = rules[(a, b)]
+    insertion(a, c, step + 1)
+    insertion(c, b, step + 1)
+
+for [a, b] in template.chars().windows(2):
+  insertion(a, b, 0)
+counts[template[template.len() - 1]] += 1
+
+counts.values().max() - counts.values().min()
+
+test """
+NNCB
+
+CH -> B
+HH -> N
+CB -> H
+NH -> C
+HB -> C
+HC -> B
+HN -> C
+NN -> C
+BH -> H
+NC -> B
+NB -> B
+BN -> B
+BB -> N
+BC -> B
+CC -> N
+CN -> C
+""" == 1588
+test file("input.txt") == 2549

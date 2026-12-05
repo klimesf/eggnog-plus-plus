@@ -1,0 +1,44 @@
+let (template, rules) = input.split_once("\n\n")
+let rules = rules.lines()
+  .map(it.split_once(" -> "))
+  .map((l, r) => ((l[0], l[1]), r[0]))
+  .to_map()
+
+let pairs = Map(default = 0)
+for [a, b] in template.chars().windows(2): pairs[(a, b)] += 1
+
+for _ in 0..40:
+  let next = Map(default = 0)
+  for ((a, b), n) in pairs:
+    let c = rules[(a, b)]
+    next[(a, c)] += n
+    next[(c, b)] += n
+  pairs = next
+
+let counts = Map(default = 0)
+for ((a, _), n) in pairs: counts[a] += n
+counts[template.chars().last()] += 1
+
+counts.values().max() - counts.values().min()
+
+test """
+NNCB
+
+CH -> B
+HH -> N
+CB -> H
+NH -> C
+HB -> C
+HC -> B
+HN -> C
+NN -> C
+BH -> H
+NC -> B
+NB -> B
+BN -> B
+BB -> N
+BC -> B
+CC -> N
+CN -> C
+""" == 2188189693529
+test file("input.txt") == 2516901104210
