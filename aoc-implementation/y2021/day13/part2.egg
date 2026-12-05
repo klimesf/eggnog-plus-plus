@@ -1,0 +1,28 @@
+let (dots, instructions) = input.split_once("\n\n")
+let dots = dots.lines()
+  .map(it.split_once(","))
+  .map((a, b) => (a.int(), b.int()))
+  .to_set()
+
+fun fold(dots: Set<(int, int)>, axis: string, line: int) -> Set<(int, int)>:
+  if axis == "x": return dots.map((x, y) => (line - abs(x - line), y)).to_set()
+  dots.map((x, y) => (x, line - abs(y - line))).to_set()
+
+for instruction in instructions.lines():
+  let (axis, line) = instruction[11..].split_once("=")
+  dots = fold(dots, axis, line.int())
+
+let cols = dots.map((x, _) => x).max() + 1
+let rows = dots.map((_, y) => y).max() + 1
+let grid = Grid(rows, cols, '.')
+for (x, y) in dots: grid[(y, x)] = '#'
+grid.to_string()
+
+test file("input.txt") == """
+###...##..#..#.####.###..####...##..##.
+#..#.#..#.#..#....#.#..#.#.......#.#..#
+#..#.#....####...#..###..###.....#.#...
+###..#.##.#..#..#...#..#.#.......#.#...
+#....#..#.#..#.#....#..#.#....#..#.#..#
+#.....###.#..#.####.###..#.....##...##.
+"""
