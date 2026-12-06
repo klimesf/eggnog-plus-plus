@@ -1,0 +1,28 @@
+let small = input.to_digit_grid()
+let (rows, cols) = (small.rows(), small.cols())
+let grid = Grid(rows * 5, cols * 5, 0)
+
+for (r, c) in grid.positions():
+  grid[(r, c)] = (small[(r % rows, c % cols)] + r / rows + c / cols - 1) % 9 + 1
+
+let destination = (grid.rows() - 1, grid.cols() - 1)
+let visited = Set()
+let queue = MinQueue((0, 0), 0)
+while (pos, risk) = queue.pop():
+  if !visited.add(pos): continue
+  if pos == destination: return risk
+  for n in grid.neighbors4(pos).filter(it !in visited): queue.push(n, risk + grid[n])
+
+test """
+1163751742
+1381373672
+2136511328
+3694931569
+7463417111
+1319128137
+1359912421
+3125421639
+1293138521
+2311944581
+""" == 315
+test file("input.txt") == 2842
