@@ -1,5 +1,39 @@
-#solved in graphviz
-# neato -Tsvg -Gmode=major -Nshape=plaintext -Nfontsize=8 -Nmargin=0 -Nwidth=0 -Nheight=0 input.dot -o input.svg
-887
+let graph = Map(default = [])
+for line in input.lines():
+  let (from, tos) = line.split_once("-")
+  for to in tos.split(","):
+    graph[from].push(to)
+    graph[to].push(from)
 
+let corners = graph.filter((_, tos) => tos.len() == 2).map((from, _) => from).to_list()
+
+fun distances(from: string) -> Map<string, int>:
+  let dist = Map()
+  let queue = Queue((from, 0))
+  while (light, d) = queue.pop():
+    if light in dist: continue
+    dist[light] = d
+    for to in graph[light]: queue.push((to, d + 1))
+  dist
+
+let a = corners.first()
+let dist_a = distances(a)
+let lights = graph.len()
+# Find a corner B that shares side with corner A
+# Side of a square is square root of total lights count
+let b = corners.find(pow(dist_a[it] + 1, 2) == lights)
+let side = dist_a[b]
+let dist_b = distances(b)
+
+graph.keys().find(dist_a[it] == side and dist_b[it] == side).int()
+
+test """
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+""" == 6
 test file("input.txt") == 887

@@ -1,4 +1,59 @@
-# solved in graphviz
-"30,53"
+let graph = Map(default = [])
+for line in input.lines():
+  let (from, tos) = line.split_once("-")
+  for to in tos.split(","):
+    graph[from].push(to)
+    graph[to].push(from)
+
+let corners = graph.filter((_, tos) => tos.len() == 2).map((from, _) => from).to_list()
+
+fun distances(from: string) -> Map<string, int>:
+  let dist = Map()
+  let queue = Queue((from, 0))
+  while (light, d) = queue.pop():
+    if light in dist: continue
+    dist[light] = d
+    for to in graph[light]: queue.push((to, d + 1))
+  dist
+
+let a = corners.first()
+let dist_a = distances(a)
+let lights = graph.len()
+# Find a corner B that shares side with corner A
+# Side of a square is square root of total lights count
+let b = corners.find(pow(dist_a[it] + 1, 2) == lights)
+let side = dist_a[b]
+let dist_b = distances(b)
+
+# thanks to Manhattan distances:
+# dist_a = r + c
+# dist_b = r + (side - c)
+#
+# r = dist_a - c
+# dist_b = dist_a - c + side - c
+# c = (dist_a - dist_b + side) / 2
+
+let coords = Map()
+for light in graph.keys():
+  let c = (dist_a[light] - dist_b[light] + side) / 2
+  let r = dist_a[light] - c
+  coords[light] = (r, c)
+
+let (r1, c1) = coords["1"]
+let (r2, c2) = coords["2"]
+let (r3, c3) = coords["3"]
+
+for swap in [true, false]:
+  for (sig_r, sig_c) in [(1, 1), (1, -1), (-1, 1), (-1, -1)]:
+    let (nr1, nc1) = (sig_r * r1, sig_c * c1)
+    let (nr2, nc2) = (sig_r * r2, sig_c * c2)
+    let (nr3, nc3) = (sig_r * r3, sig_c * c3)
+    let diff1 = (47, 30) - (if swap then (nc1, nr1) else (nr1, nc1))
+    let diff2 = (29, 59) - (if swap then (nc2, nr2) else (nr2, nc2))
+    let diff3 = (56, 35) - (if swap then (nc3, nr3) else (nr3, nc3))
+    if diff1 == diff2 and diff2 == diff3:
+      let (r, c) = coords["2026"]
+      let (r, c) = (if swap then (sig_c * c, sig_r * r) else (sig_r * r, sig_c * c)) + diff1
+      return [r, c].to_string(sep = ",")
 
 test file("input.txt") == "30,53"
