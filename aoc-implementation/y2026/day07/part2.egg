@@ -1,0 +1,62 @@
+struct Equation:
+  lhs: Map<string, int>
+  rhs: (int, int)
+
+let equations = []
+let pivots = Map()
+
+for line in input.lines():
+  if "is at" in line:
+    let (what, where) = line.split_once(" is at ")
+    let [x, y] = where.ints().to_list()
+    let lhs = Map()
+    lhs[what] = 1
+    pivots[what] = Equation(lhs = lhs, rhs = (x, y))
+  else if "is between" in line:
+    let (what, rest) = line.split_once(" is between ")
+    let (a, b) = rest.split_once(" and ")
+    let lhs = Map()
+    lhs[what] = 2
+    lhs[a] = -1
+    lhs[b] = -1
+    equations.push(Equation(lhs = lhs, rhs = (0, 0)))
+  else if "from" in line:
+    let (what, rest) = line.split_once(" is ")
+    let (vec, from) = rest.split_once(" from ")
+    let [dx, dy] = vec.ints().to_list()
+    let lhs = Map()
+    lhs[what] = 1
+    lhs[from] = -1
+    equations.push(Equation(lhs = lhs, rhs = (dx, dy)))
+
+# equation * b − pivot * a, where a and b are each one's coefficient of `what`
+fun eliminate(equation: Equation, pivot: Equation, what: string) -> Equation:
+  let a = equation.lhs[what]
+  let b = pivot.lhs[what]
+  let lhs = Map(default = 0)
+  for (k, v) in equation.lhs: lhs[k] += v * b
+  for (k, v) in pivot.lhs: lhs[k] -= v * a
+  let lhs = lhs.filter((_, v) => v != 0).to_map()
+  let rhs = equation.rhs * b - pivot.rhs * a
+  let (x, y) = rhs
+  let g = gcd(x, y)
+  for v in lhs.values(): g = gcd(g, v)
+  for k in lhs.keys().to_list(): lhs[k] /= g
+  rhs = (x / g, y / g)
+  Equation(lhs = lhs, rhs = rhs)
+
+for equation in equations:
+  for what in equation.lhs.keys().to_list():
+    if what in pivots and what in equation.lhs: equation = eliminate(equation, pivots[what], what)
+  if equation.lhs.len() == 0: continue
+  let what = equation.lhs.keys().first()
+  for other in pivots.keys().to_list():
+    if what in pivots[other].lhs: pivots[other] = eliminate(pivots[other], equation, what)
+  pivots[what] = equation
+
+let eq = pivots["X"]
+let coeff = eq.lhs["X"]
+let (x, y) = eq.rhs
+[x / coeff, y / coeff].to_string(sep = ",")
+
+test file("input.txt") == "10034,12343"

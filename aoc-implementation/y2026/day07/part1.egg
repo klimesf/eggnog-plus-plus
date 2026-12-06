@@ -1,0 +1,44 @@
+let queue = Queue()
+let positions = Map()
+for line in input.lines(): queue.push(line)
+
+while line = queue.pop():
+  if "SHOVEL" in positions: break
+  if "is at" in line:
+    let (what, where) = line.split_once(" is at ")
+    let [x, y] = where.ints().to_list()
+    positions[what] = (x, y)
+  else if "is between" in line:
+    let (what, rest) = line.split_once(" is between ")
+    let (a, b) = rest.split_once(" and ")
+    if a !in positions or b !in positions:
+      queue.push(line)
+      continue
+    let (xa, ya) = positions[a]
+    let (xb, yb) = positions[b]
+    let x = min(xa, xb) + (max(xa, xb) - min(xa, xb)) / 2
+    let y = min(ya, yb) + (max(ya, yb) - min(ya, yb)) / 2
+    positions[what] = (x, y)
+  else if "from" in line:
+    let (what, rest) = line.split_once(" is ")
+    let (vec, from) = rest.split_once(" from ")
+    if from !in positions:
+      queue.push(line)
+      continue
+    let [dx, dy] = vec.ints().to_list()
+    positions[what] = positions[from] + (dx, dy)
+
+let (x, y) = positions["SHOVEL"]
+[x, y].to_string(sep = ",")
+
+test """
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+""" == "10185,13797"
+test file("input.txt") == "18890,14567"
