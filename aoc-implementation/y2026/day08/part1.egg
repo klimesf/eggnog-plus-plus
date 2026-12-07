@@ -1,0 +1,19 @@
+let lines = input.lines().to_list()
+let seed = lines[0][6..]
+let [start, length] = input.ints().to_list()
+
+let extended = []
+for c in seed: extended.push(c)
+
+for step in 1..:
+  if extended.len() >= start + length: break
+  for i in (0..step).rev(): extended.push(extended[step + i - 1])
+
+extended[start - 1..start + length - 1].to_string()
+
+test """
+Seed: abcde
+Password start: 60
+Password length: 8
+""" == "dceacbed"
+test file("input.txt") == "wsqgsvgdwsvmtdws"

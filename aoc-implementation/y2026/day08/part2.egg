@@ -1,0 +1,33 @@
+let lines = input.lines().to_list()
+let seed = lines[0][6..]
+let [start, length] = input.ints().to_list()
+start += 100000000000000
+
+fun length_after(step: int) -> int:
+  # sum of arithmetic sequence
+  step * (step + 1) / 2 + seed.len()
+
+fun step_of(pos: int) -> int:
+  let (lo, hi) = (0, pos)
+  while lo != hi - 1:
+    let mid = (lo + hi) / 2
+    if length_after(mid) < pos: lo = mid
+    else: hi = mid
+  hi
+
+fun char_at(pos: int) -> char:
+  let pos = pos
+  while pos > seed.len():
+    let step = step_of(pos)
+    let offset = pos - length_after(step - 1)
+    pos = 2 * step - offset
+  seed[pos - 1]
+
+(0..length).map(char_at(start + it)).to_string()
+
+test """
+Seed: abcde
+Password start: 60
+Password length: 8
+""" == "edebcaac"
+test file("input.txt") == "qgmtddgvmtdwsqgm"
