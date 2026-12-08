@@ -1,0 +1,73 @@
+fun price(c: char) -> int:
+  match c:
+    '.': 0
+    '#': 0
+    '|': 2
+    '-': 3
+    'F': 5
+    '7': 7
+    'L': 11
+    'J': 13
+
+let grid = input.to_char_grid()
+let stack = Stack()
+for p in grid.positions(): stack.push(p)
+
+fun replace(p: (int, int), c: char):
+  grid[p] = c
+  for n in grid.neighbors4(p): stack.push(n)
+
+while p = stack.pop():
+  if grid[p] != '.': continue
+  
+  let possible_dirs = []
+  if p + Up in grid and grid[p + Up] in ['.', '|', 'F', '7']: possible_dirs.push(Up)
+  if p + Down in grid and grid[p + Down] in ['.', '|', 'L', 'J']: possible_dirs.push(Down)
+  if p + Left in grid and grid[p + Left] in ['.', '-', 'L', 'F']: possible_dirs.push(Left)
+  if p + Right in grid and grid[p + Right] in ['.', '-', '7', 'J']: possible_dirs.push(Right)
+
+  if possible_dirs == [Up, Down]: replace(p, '|')
+  if possible_dirs == [Left, Right]: replace(p, '-')
+  if possible_dirs == [Up, Right]: replace(p, 'L')
+  if possible_dirs == [Up, Left]: replace(p, 'J')
+  if possible_dirs == [Down, Right]: replace(p, 'F')
+  if possible_dirs == [Down, Left]: replace(p, '7')
+
+  if p + Up in grid and grid[p + Up] in ['|', '7', 'F'] and p + Down in grid and grid[p + Down] in ['|', 'L', 'J']: replace(p, '|')
+  if p + Up in grid and grid[p + Up] in ['|', '7', 'F'] and p + Left in grid and grid[p + Left] in ['F', '-', 'L']: replace(p, 'J')
+  if p + Up in grid and grid[p + Up] in ['|', '7', 'F'] and p + Right in grid and grid[p + Right] in ['-', '7', 'J']: replace(p, 'L')
+  if p + Down in grid and grid[p + Down] in ['|', 'L', 'J'] and p + Left in grid and grid[p + Left] in ['F', '-', 'L']: replace(p, '7')
+  if p + Down in grid and grid[p + Down] in ['|', 'L', 'J'] and p + Right in grid and grid[p + Right] in ['-', '7', 'J']: replace(p, 'F')
+  if p + Right in grid and grid[p + Right] in ['-', '7', 'J'] and p + Left in grid and grid[p + Left] in ['F', '-', 'L']: replace(p, '-')
+
+let total = 0
+for (r, c) in grid.positions():
+  total += (1 + r + 1000 * c) * price(grid[(r, c)])
+total
+
+test """
+...#..
+......
+F...F.
+L..7..
+......
+...#..
+""" == 290521
+test """
+F-7
+|#|
+L-J
+""" == 50104
+test """
+..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........
+""" == 1853455
+test file("input.txt") == 7947347634

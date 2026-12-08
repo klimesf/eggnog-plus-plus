@@ -1,0 +1,117 @@
+fun price(c: char) -> int:
+  match c:
+    '.': 0
+    '#': 0
+    '|': 2
+    '-': 3
+    'F': 5
+    '7': 7
+    'L': 11
+    'J': 13
+
+let grid = input.to_char_grid()
+let stack = Stack()
+let connected = Map() # info about two neighbors being connected (missing key means unknown)
+let other = Map() # holds ends of each segment
+for p in grid.positions().filter(grid[it] != '#'): other[p] = p
+
+fun key(a: (int, int), b: (int, int)) -> [(int, int)]:
+  [a, b].to_sorted()
+
+fun replace(p: (int, int), c: char):
+  grid[p] = c
+  stack.push_all(grid.neighbors4(p))
+
+fun join(a: (int, int), b: (int, int)):
+  if key(a, b) in connected and connected[key(a, b)]: return
+  connected[key(a, b)] = true
+  let (c, d) = (other[a], other[b])
+  other.remove(a)
+  other.remove(b)
+  if b != c and a != d:
+    other[c] = d
+    other[d] = c
+  stack.push_all([a, b, c, d])
+
+for p in grid.positions():
+  let dirs = match grid[p]:
+    '.': []
+    '#': [(Up, false), (Down, false), (Left, false), (Right, false)]
+    'L': [(Left, false), (Down, false), (Up, true), (Right, true)]
+    'F': [(Left, false), (Up, false), (Down, true), (Right, true)]
+    'J': [(Right, false), (Down, false), (Left, true), (Up, true)]
+    '7': [(Up, false), (Right, false), (Left, true), (Down, true)]
+    '-': [(Up, false), (Right, true), (Left, true), (Down, false)]
+    '|': [(Up, true), (Right, false), (Left, false), (Down, true)]
+  for (d, connect) in dirs: if p + d in grid:
+    if connect: join(p, p + d)
+    else: connected[key(p, p + d)] = false
+
+for p in grid.positions(): stack.push(p)
+while p = stack.pop():
+  if grid[p] != '.': continue
+
+  let trues = grid.neighbors4(p).filter(key(p, it) in connected and connected[key(p, it)]).to_sorted()
+  let unknowns = grid.neighbors4(p).filter(key(p, it) !in connected).to_sorted()
+  if trues.len() == 2:
+    if trues == [p + Left, p + Down]:
+      if p + Up in grid: connected[key(p, p + Up)] = false
+      if p + Right in grid: connected[key(p, p + Right)] = false
+      replace(p, '7')
+    if trues == [p + Left, p + Right]:
+      if p + Up in grid: connected[key(p, p + Up)] = false
+      if p + Down in grid: connected[key(p, p + Down)] = false
+      replace(p, '-')
+    if trues == [p + Up, p + Left]:
+      if p + Down in grid: connected[key(p, p + Down)] = false
+      if p + Right in grid: connected[key(p, p + Right)] = false
+      replace(p, 'J')
+    if trues == [p + Up, p + Right]:
+      if p + Down in grid: connected[key(p, p + Down)] = false
+      if p + Left in grid: connected[key(p, p + Left)] = false
+      replace(p, 'L')
+    if trues == [p + Up, p + Down]:
+      if p + Left in grid: connected[key(p, p + Left)] = false
+      if p + Right in grid: connected[key(p, p + Right)] = false
+      replace(p, '|')
+    if trues == [p + Right, p + Down]:
+      if p + Left in grid: connected[key(p, p + Left)] = false
+      if p + Up in grid: connected[key(p, p + Up)] = false
+      replace(p, 'F')
+  else if trues.len() + unknowns.len() == 2:
+    join(p, unknowns[0])
+    stack.push(p)
+    stack.push(unknowns[0])
+  else:
+    for n in grid.neighbors4(p).filter(grid[it] != '#').filter(key(p, it) !in connected):
+      if other[p] == n and other.len() > 2:
+        connected[key(p, n)] = false
+        stack.push(p)
+        stack.push(n)
+
+let total = 0
+for (r, c) in grid.positions():
+  total += (1 + r + 1000 * c) * price(grid[(r, c)])
+total
+
+test """
+...#..
+......
+F...F.
+L..7..
+......
+...#..
+""" == 662985
+test """
+..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........
+""" == 2663193
+test file("input.txt") == 8712366790
