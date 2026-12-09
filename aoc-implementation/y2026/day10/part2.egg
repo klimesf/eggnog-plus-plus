@@ -1,0 +1,53 @@
+fun minimum(grid: Grid<char>) -> int:
+  # Pre-compute distances from shelters to each reachable pos in the grid
+  let dists = Map()
+  let queue = Queue()
+  queue.push_all(grid.positions().filter(grid[it] == 'S').map((it, 0)))
+  while (pos, dist) = queue.pop():
+    if grid[pos] == '#' or pos in dists: continue
+    dists[pos] = dist
+    for n in grid.neighbors4(pos): queue.push((n, dist + 1))
+
+  # A*, where the heuristic is the max distance of a robot to its shelter
+  # This will always be lower or equal to the actual distance
+  let robots = grid.positions().filter(grid[it] == '@').to_list()
+  let queue = MinQueue((robots, 0), 0)
+  let visited = Set()
+  while ((positions, dist), _) = queue.pop():
+    if positions.all(grid[it] == 'S'): return dist
+    if !visited.add(positions): continue
+    for d in Dirs4:
+      let next = positions.map(if grid[it + d] != '#' then it + d else it).to_list()
+      if next in visited: continue
+      queue.push((next, dist + 1), dist + 1 + next.map(dists[it]).max())
+
+input.split("\n\n").map(minimum(it.to_char_grid())).product()
+
+test """
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+
+#########################
+#@..#.#@....#@..#.#@....#
+#.###.#.#####.#.#.#####.#
+#.....#.#...#.#.#.#.#...#
+#####.#.#.###.###.#.#.###
+#....S#....S#....S#....S#
+#########################
+
+#########################
+#@..#...#@....#.#@......#
+#.#.#.#.#.#####.#.#.#####
+#.#...#.#.#.....#.#.....#
+#.#######.#.###.#.#####.#
+#...#...#.#...#.#.#...#.#
+#.#.#.###.###.#.#.###.#.#
+#.#....S#.....#S#...#..S#
+#########################
+""" == 21 * 16 * 34
+test file("input.txt") == 1076446800
