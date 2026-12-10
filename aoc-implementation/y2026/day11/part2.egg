@@ -1,0 +1,41 @@
+let ranges = Map()
+# range determined by an educated guess
+ranges[(-pow(10, 15), pow(10, 15))] = 1
+
+for line in input.lines():
+  let nums = line.ints().to_list()
+  let (next, to_move) = (Map(default = 0), Map(default = 0))
+
+  for ((from, to), times) in ranges:
+    if "<" in line: 
+      let split = nums[1]
+      next[(max(from, split), to)] += times
+      to_move[(from, min(to, split - 1))] += times
+    else if ">" in line:
+      let split = nums[1]
+      next[(from, min(to, split))] += times
+      to_move[(max(from, split + 1), to)] += times
+    else: to_move[(from, to)] += times
+
+  for ((from, to), times) in to_move:
+    if "acc +" in line: next[(from + nums[0], to + nums[0])] += times
+    else: next[(nums[0] - to, nums[0] - from)] += times
+  ranges = next.filter(((from, to), _) => from <= to).to_map()
+
+ranges.filter(((from, to), _) => from <= 2026 and 2026 <= to).map((_, times) => times).sum()
+
+test """
+acc = acc + 48 if acc < 460
+acc = 1538 - acc
+acc = 2109 - acc if acc > 1055
+acc = acc + 513
+acc = acc + -8 if acc > 1554
+acc = 3937 - acc
+acc = 4773 - acc if acc > 2385
+acc = acc + 1 if acc > 2380
+acc = 4765 - acc if acc < 2382
+acc = acc + -1 if acc < 2384
+acc = 4769 - acc if acc < 2385
+acc = acc + -359
+""" == 40
+test file("input.txt") == 193503100371580
