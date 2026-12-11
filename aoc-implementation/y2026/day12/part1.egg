@@ -1,0 +1,73 @@
+fun mundane_distances(grid: Grid<char>) -> Map<((int, int), (int, int)), int>:
+  let map = Map()
+  let entry = Map()
+  entry[Up] = (0, grid.cols() / 2)
+  entry[Left] = (grid.rows() / 2, 0)
+  entry[Down] = (grid.rows() - 1, grid.cols() / 2)
+  entry[Right] = (grid.rows() / 2, grid.cols() - 1)
+
+  for dir in Dirs4:
+    let queue = Queue((entry[dir], 0))
+    let visited = Set()
+    while (pos, dist) = queue.pop():
+      if grid[pos] == '#' or !visited.add(pos): continue
+      if entry.values().any(it == pos) and pos != entry[dir]:
+        let dir_to = entry.filter((_, p) => p == pos).map((d, _) => d).first()
+        map[(dir, dir_to)] = dist
+        continue
+      for n in grid.neighbors4(pos): queue.push((n, dist + 1))
+  map
+
+let rooms = Map()
+let dists = Map()
+for room in input.split("\n\n\n"):
+  let [name, recursive, mundane] = room.split("\n\n").to_list()
+  let name = name[6]
+  let recursive = recursive.to_char_grid()
+  let mundane = mundane.to_char_grid()
+  rooms[name] = (recursive, mundane)
+  dists[name] = mundane_distances(mundane)
+
+fun recursive_distances(grid: Grid<char>) -> Map<((int, int), (int, int)), int>:
+  let map = Map()
+  let entry = Map()
+  # using a "nice" property of the input, not the case for the example
+  entry[Up] = (0, grid.cols() / 2)
+  entry[Left] = (grid.rows() / 2, 0)
+  entry[Down] = (grid.rows() - 1, grid.cols() / 2)
+  entry[Right] = (grid.rows() / 2, grid.cols() - 1)
+
+  for start in Dirs4:
+    let queue = MinQueue((entry[start], start), 0)
+    let visited = Set()
+    while ((pos, door), dist) = queue.pop():
+      if !visited.add((pos, door)): continue
+      for d in Dirs4:
+        if (door, d) !in dists[grid[pos]]: continue
+        let inside = dist + dists[grid[pos]][(door, d)]
+        if pos + d in grid: queue.push((pos + d, d * -1), inside + 1)
+        else if d != start and ((start, d) !in map or inside < map[(start, d)]):
+          map[(start, d)] = inside
+  map
+
+for _ in 0..8:
+  let next = Map()
+  for (name, (grid, _)) in rooms: next[name] = recursive_distances(grid)
+  dists = next
+
+let (grid, _) = rooms['T']
+let queue = MinQueue()
+for r in (0..grid.rows()): queue.push(((r, 0), Left), 0)
+let visited = Set()
+while ((pos, door), dist) = queue.pop():
+  if !visited.add((pos, door)): continue
+  if door == Right and pos + Right !in grid: return dist
+  for d in Dirs4:
+    if (door, d) !in dists[grid[pos]]: continue
+    let inside = dist + dists[grid[pos]][(door, d)]
+    if pos + d in grid: queue.push((pos + d, d * -1), inside + 1)
+    else if d == Right: queue.push((pos, Right), inside)
+
+# cannot use the test.txt because it does not have the "nice" property of input
+# i.e. the recursive grids only have 1 door in each direction which is in the middle
+test file("input.txt") == 814758789113324
